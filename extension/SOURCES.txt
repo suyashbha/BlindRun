@@ -1,0 +1,8 @@
+Interview report tables copyright TrueInterview, licensed under CC BY 4.0
+https://creativecommons.org/licenses/by/4.0/
+https://github.com/kevin-2023-code/Tech-Interview-Questions
+Filtered to algorithm entries, matched by explicit LeetCode number or normalized title, deduplicated by company and problem, and reordered. Company links open the original reports. Matches may describe variants. Counts are distinct companies, not interview frequencies.
+Title reference https://github.com/kamyu104/LeetCode-Solutions
+Supplementary study lists only
+https://www.geeksforgeeks.org/interview-experiences/amazon-topics-interview-preparation/
+https://www.geeksforgeeks.org/dsa/nvidia-coding-interview-questions/

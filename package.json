@@ -1,0 +1,11 @@
+{
+  "name": "blindrun",
+  "version": "3.4.0",
+  "private": true,
+  "scripts": {
+    "test": "node tests/practice.cjs"
+  },
+  "devDependencies": {
+    "jsdom": "24.1.3"
+  }
+}
