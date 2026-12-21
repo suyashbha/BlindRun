@@ -1,5 +1,30 @@
 (() => {
- const matchesFor=s=>s && Object.hasOwn(blindRunIndex,s)?blindRunIndex[s]:[];
+ // Curated order for interview practice. Unlisted employers sort alphabetically.
+ const companyPriority=['Google','Amazon','Microsoft','Meta','Apple','NVIDIA','Netflix',
+   'OpenAI','Anthropic','ByteDance','Bloomberg','Uber','Airbnb','LinkedIn','Salesforce',
+   'Adobe','Oracle','Stripe','Databricks','Snowflake','Atlassian','IBM','Intuit',
+   'JPMorgan','Goldman Sachs','Morgan Stanley','Citadel','Citadel Securities',
+   'Two Sigma','Jane Street','HRT','Hudson River Trading','DE Shaw','D. E. Shaw',
+   'PayPal','Shopify','Datadog','Cisco','AMD','Qualcomm','Tesla','Walmart'];
+ const aliases=new Map([['facebook','meta'],['facebook (meta)','meta'],['google inc','google'],
+   ['amazon.com','amazon'],['nvidia corporation','nvidia'],['jpmorgan chase','jpmorgan']]);
+ const companyKey=name=>aliases.get(name.toLowerCase())||name.toLowerCase();
+ const priority=new Map(companyPriority.map((name,i)=>[companyKey(name),i]));
+ let cachedSlug='', cachedMatches=[];
+ function matchesFor(s){
+   if(!s)return [];
+   if(s===cachedSlug)return cachedMatches;
+   const reports=Object.hasOwn(blindRunIndex,s)?blindRunIndex[s]:[];
+   const tags=typeof blindRunCommunityTags!=='undefined' && Object.hasOwn(blindRunCommunityTags,s)?blindRunCommunityTags[s]:[];
+   const merged=new Map();
+   for(const row of reports)if(!merged.has(companyKey(row[0])))merged.set(companyKey(row[0]),row);
+   for(const name of tags)if(!merged.has(companyKey(name)))merged.set(companyKey(name),[name,'',{source:'community'}]);
+   cachedSlug=s;
+   cachedMatches=[...merged.values()].sort((a,b)=>
+     (priority.get(companyKey(a[0]))??1000)-(priority.get(companyKey(b[0]))??1000) ||
+     a[0].localeCompare(b[0]));
+   return cachedMatches;
+ }
  const hintStyle=document.createElement('style');
  try{
    if(document.documentElement && /^\/problems\/[a-z0-9-]+\/(?:description\/?)?$/.test(location.pathname) &&
@@ -360,7 +385,7 @@
  a:hover,a:focus-visible{background:#e6a32526;border-color:#ce952a}
  small{display:block;font-size:11px;opacity:.75;border-top:1px solid #8884;margin-top:14px;padding-top:10px}
  </style><button aria-expanded="false" aria-controls="reports"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 14V2h8v12M10 6h4v8M1 14h14M4 5h1m2 0h1M4 8h1m2 0h1M4 11h1"/></svg><span></span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></button>
- <section id="reports" popover="auto" hidden><header>Company matches<button aria-label="Close">&times;</button></header><div></div><small>Interview reports &middot; TrueInterview (CC BY 4.0)<br>Prep lists &middot; GeeksforGeeks</small></section>`;
+ <section id="reports" popover="auto" hidden><header>Company matches<button aria-label="Close">&times;</button></header><div></div><small>Interview reports &middot; TrueInterview (CC BY 4.0)<br>Prep lists &middot; GeeksforGeeks<br>Tags &middot; liquidslr snapshot</small></section>`;
  const trigger=chips.querySelector('button'), pop=chips.querySelector('section'), links=chips.querySelector('div');
  function closeList(){
    if(pop.hidePopover && pop.matches(':popover-open'))pop.hidePopover();
@@ -378,12 +403,11 @@
  }
  trigger.onclick=()=>{
    if(!pop.hidden)return closeList();
-   if(!links.childElementCount)for(const [name,id,meta] of [...matchesFor(slug)].sort((a,b)=>
-     (b[2]?.lastReported||'').localeCompare(a[2]?.lastReported||'') || Number(b[2]?.round==='OA')-Number(a[2]?.round==='OA'))){
-     const prep=id.startsWith('prep/'),a=document.createElement('a');
+   if(!links.childElementCount)for(const [name,id,meta] of matchesFor(slug)){
+     const community=meta?.source==='community',prep=id.startsWith('prep/'),a=document.createElement('a');
      a.textContent=name+(prep?' - prep':'')+(meta?.variant?' - related':'')+(meta?.format?' - '+meta.format:'')+(meta?.round?' - '+meta.round:'')+(meta?.platform?' - '+meta.platform:'')+(meta?.lastReported?' - '+meta.lastReported:'');
-     a.href=prep?'https://www.geeksforgeeks.org/'+id.slice(5)+'/':'https://trueinterview.io/questions/'+id;
-     a.title=meta?.variant?'Related problem report':prep?'Open preparation list':'Open interview report';
+     a.href=community?'https://github.com/liquidslr/leetcode-company-wise-problems/tree/main/'+encodeURIComponent(name):prep?'https://www.geeksforgeeks.org/'+id.slice(5)+'/':'https://trueinterview.io/questions/'+id;
+     a.title=community?'LeetCode company-tag snapshot from liquidslr':meta?.variant?'Related problem report':prep?'Open preparation list':'Open interview report';
      a.target='_blank';a.rel='noopener noreferrer';links.append(a);
    }
    pop.classList.toggle('dark',isDarkTheme());

@@ -11,3 +11,7 @@ Related variants are labeled in the interface. Flood Fill entries link to report
 
 Version 3.5.1 includes 79 additional exact-title company matches from the SQL, Object-Oriented Programming and AI Coding categories of the same TrueInterview archive. Titles matched against the kamyu104 LeetCode catalog. Category and available report date are retained. These are self-reported matches and may describe variants.
 https://github.com/kevin-2023-code/Tech-Interview-Questions
+
+Company-tag snapshot
+https://github.com/liquidslr/leetcode-company-wise-problems
+Company names and LeetCode problem slugs extracted from each 5. All.csv. The repository describes these as LeetCode company tags. The downloaded archive contains no license file. Its README and repository description give different 2025 snapshot dates. No frequency values are used.

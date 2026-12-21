@@ -23,7 +23,7 @@ Keep the folder in place. After pulling updates, reload the extension on the ext
 
 The extension uses the storage permission for the local mode preference, settings, stats and saved cases. The current timer uses one session storage entry on the LeetCode tab. BlindRun does not collect code, read cookies, submit solutions, or send analytics. The company index is bundled locally. External report links open only on request.
 
-The index contains 203 companies across 428 problem pages, including 418 pages with at least one direct report match. In the catalog snapshot used for comparison, 417 of 4,125 problems have a direct match (10.1%). Related and prep-only entries are excluded from that count. Reports are matched by title or problem number and may describe variants. Entries marked **prep** are study recommendations. These are independent sources, not official LeetCode frequency statistics. See [sources and attribution](extension/SOURCES.txt) for the TrueInterview CC BY 4.0 credit and additional sources.
+The interview-report index contains 203 companies across 428 problem pages, including 418 pages with at least one direct report match. The separate liquidslr snapshot adds 3,393 problem pages and 16,325 company–problem associations before deduplication. In the catalog snapshot used for comparison, 417 of 4,125 problems have a direct match (10.1%). Related and prep-only entries are excluded from that count. Reports are matched by title or problem number and may describe variants. Entries marked **prep** are study recommendations. These are independent sources, not official LeetCode frequency statistics. See [sources and attribution](extension/SOURCES.txt) for the TrueInterview CC BY 4.0 credit and additional sources.
 
 ## Development
 
@@ -66,3 +66,12 @@ python scripts/merge_reports.py reports.zip catalog0001-1000.md catalog1001-2000
 ```
 
 The helper updates the bundled index in place. Review the diff before committing. The extension makes no automatic requests to these sources.
+
+
+## Company tags and ordering
+
+Version 3.5.2 combines the public interview reports with the [liquidslr company-tag snapshot](https://github.com/liquidslr/leetcode-company-wise-problems). Snapshot entries link to their company folder. The snapshot describes LeetCode company tags and has no explicit license file in the downloaded archive. The data may be stale and its reuse terms are unclear. Review the source terms before redistributing it.
+
+The list deduplicates company names using a small alias map. A curated priority list puts major technology firms and commonly targeted finance employers first. Remaining companies appear alphabetically. This is a personal study priority, not a ranking of interview frequency or company value. Edit `companyPriority` and `aliases` in [practice.js](extension/practice.js) to customize it.
+
+To rebuild the tag associations from a locally downloaded archive run `python scripts/build_community_tags.py archive.zip`. Only company names and problem slugs are bundled from that snapshot.
