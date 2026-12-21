@@ -21,9 +21,9 @@ Keep the folder in place. After pulling updates, reload the extension on the ext
 
 ## Data and privacy
 
-The extension uses the storage permission for a single local mode preference. The current timer uses one session storage entry on the LeetCode tab. BlindRun does not collect code, read cookies, submit solutions, or send analytics. The company index is bundled locally. External report links open only on request.
+The extension uses the storage permission for the local mode preference, settings, stats and saved cases. The current timer uses one session storage entry on the LeetCode tab. BlindRun does not collect code, read cookies, submit solutions, or send analytics. The company index is bundled locally. External report links open only on request.
 
-The index covers 196 companies across 401 problems. Reports are matched by title or problem number and may describe variants. Entries marked **prep** are study recommendations. These are independent sources, not official LeetCode frequency statistics. See [sources and attribution](extension/SOURCES.txt) for the TrueInterview CC BY 4.0 credit and additional sources.
+The index contains 203 companies across 428 problem pages, including 418 pages with at least one direct report match. In the catalog snapshot used for comparison, 417 of 4,125 problems have a direct match (10.1%). Related and prep-only entries are excluded from that count. Reports are matched by title or problem number and may describe variants. Entries marked **prep** are study recommendations. These are independent sources, not official LeetCode frequency statistics. See [sources and attribution](extension/SOURCES.txt) for the TrueInterview CC BY 4.0 credit and additional sources.
 
 ## Development
 
@@ -53,3 +53,16 @@ Problem numbers are visible by default. The optional number mask uses a CSS-gene
 The offline helper `scripts/build_companies.py` enriches existing matches from local CSV or JSONL rows with slug, company, reportId, and optional round, platform, lastReported, level and variant fields. It skips unmatched rows. Raw OA exports require a verified mapping to existing reports first. No OA dataset has been merged.
 
 Reload the extension at `brave://extensions` or `chrome://extensions`. Start at the problem list, open a problem, enable Contest, submit using Ctrl+Enter or Cmd+Enter, and check the timer after a verdict. Check the gear, countdown, saved cases and theme in the browser as well.
+
+
+## Coverage and sources
+
+Coverage is a snapshot of public, self-reported interviews. A missing badge means the index has no matching report, not that the company has never asked the question. Exact title matching favors precision and misses paraphrases. The comparison catalog comes from [kamyu104's LeetCode index](https://github.com/kamyu104/LeetCode-Solutions). The denominator is the catalog snapshot, not a live LeetCode total.
+
+Version 3.5.1 adds exact-title matches for SQL, object-oriented programming and AI coding reports from [Tech Interview Questions](https://github.com/kevin-2023-code/Tech-Interview-Questions). Reports retain their original links and category. To reproduce the additional matches, provide the downloaded source ZIP and local catalog Markdown tables.
+
+```sh
+python scripts/merge_reports.py reports.zip catalog0001-1000.md catalog1001-2000.md catalog2001-3000.md
+```
+
+The helper updates the bundled index in place. Review the diff before committing. The extension makes no automatic requests to these sources.

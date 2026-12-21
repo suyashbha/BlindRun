@@ -381,7 +381,7 @@
    if(!links.childElementCount)for(const [name,id,meta] of [...matchesFor(slug)].sort((a,b)=>
      (b[2]?.lastReported||'').localeCompare(a[2]?.lastReported||'') || Number(b[2]?.round==='OA')-Number(a[2]?.round==='OA'))){
      const prep=id.startsWith('prep/'),a=document.createElement('a');
-     a.textContent=name+(prep?' - prep':'')+(meta?.variant?' - related':'')+(meta?.round?' - '+meta.round:'')+(meta?.platform?' - '+meta.platform:'')+(meta?.lastReported?' - '+meta.lastReported:'');
+     a.textContent=name+(prep?' - prep':'')+(meta?.variant?' - related':'')+(meta?.format?' - '+meta.format:'')+(meta?.round?' - '+meta.round:'')+(meta?.platform?' - '+meta.platform:'')+(meta?.lastReported?' - '+meta.lastReported:'');
      a.href=prep?'https://www.geeksforgeeks.org/'+id.slice(5)+'/':'https://trueinterview.io/questions/'+id;
      a.title=meta?.variant?'Related problem report':prep?'Open preparation list':'Open interview report';
      a.target='_blank';a.rel='noopener noreferrer';links.append(a);
