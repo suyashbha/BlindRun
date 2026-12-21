@@ -6,3 +6,5 @@ Title reference https://github.com/kamyu104/LeetCode-Solutions
 Supplementary study lists only
 https://www.geeksforgeeks.org/interview-experiences/amazon-topics-interview-preparation/
 https://www.geeksforgeeks.org/dsa/nvidia-coding-interview-questions/
+
+Related variants are labeled in the interface. Flood Fill entries link to reports for Max Area of Island and are related study material, not direct Flood Fill reports. No Tech-OA-Questions data has been merged.

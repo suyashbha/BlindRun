@@ -3,7 +3,7 @@ let saved={},listener;
 async function openPage(record){
 const w=new JSDOM(`<body><nav><button id="run">Run</button><button>Submit</button><a href="/accounts/login/">Login</a></nav><header><div><svg></svg><span>Editorial</span></div><div>Solutions</div><div>Submissions</div></header>
 <div class="flexlayout__tab"><h1>1. Two Sum</h1><div><span class="text-difficulty-easy">Easy</span><div><svg></svg>Topics</div><button>Hint</button></div><div data-track-load="description_content"><pre><strong>Input:</strong> x = 2
-<strong>Output:</strong> 3</pre><p>Constraints</p></div><div id="poll">Seen this question?</div><hr></div>
+<strong>Output:</strong> 3</pre><p>Constraints</p></div><div id="poll">Seen this question in a real interview before?</div><hr id="emptyDivider"><div id="banner">Network notice</div><hr id="anotherDivider"></div>
 <div class="flexlayout__tab"><div id="cases">Case 1</div><button id="src"><svg></svg>Source</button></div></body>`,{url:'https://leetcode.com/problems/two-sum/',runScripts:'outside-only'}).window;
 w.Element.prototype.getClientRects=function(){return this.hidden?[]:[1]};
 
@@ -12,7 +12,7 @@ const d=w.document,pre=d.querySelector('pre').outerHTML,h=d.querySelector('h1').
 w.src.onclick=()=>w.cases.hidden=!w.cases.hidden;
 const code=fs.readFileSync('extension/practice.js','utf8');
 assert(!/setInterval|fetch\(|cookie/i.test(code));
-w.chrome={storage:{local:{get:async()=>({...saved}),set:async data=>{saved={...data}}},onChanged:{addListener:fn=>listener=fn}}};
+w.chrome={storage:{local:{get:async()=>({...saved}),set:async data=>{saved={...saved,...data}}},onChanged:{addListener:fn=>listener=fn}}};
 if(record)w.sessionStorage.setItem("blindrun:timer:v1",record);
 w.eval(fs.readFileSync('extension/companies.js','utf8')+'\n'+code);
 await new Promise(resolve=>setImmediate(resolve));
@@ -25,16 +25,38 @@ let {w,b,go,d,host,r,flush}=await openPage();
 const pre=d.querySelector('pre').outerHTML,h=d.querySelector('h1').outerHTML;
 assert.equal(r.querySelector('a').target,'_blank');
 const box=d.querySelector('.text-difficulty-easy').nextElementSibling;
-const ui=box.shadowRoot;assert(ui.querySelector('section').hidden);
+const ui=box.shadowRoot;
+assert.equal(ui.querySelector('button').querySelectorAll('svg').length,2);
+assert(!/Ã|â/.test(ui.querySelector('button').textContent));assert(ui.querySelector('section').hidden);
 ui.querySelector('button').click();assert(!ui.querySelector('section').hidden);assert(ui.querySelectorAll('a').length===18);
 ui.querySelector('header button').click();assert(ui.querySelector('section').hidden);
+const gear=r.querySelector('[aria-label="BlindRun settings"]');
+gear.click();
+const panel=Array.from(r.querySelectorAll('div')).find(el=>el.shadowRoot?.querySelector('#mode'))?.shadowRoot;
+assert(panel);
+panel.querySelector('#mode').value='down';
+panel.querySelector('#mode').dispatchEvent(new w.Event('change'));
+panel.querySelector('#minutes').value='25';
+panel.querySelector('#minutes').dispatchEvent(new w.Event('change'));
+assert.equal(saved['blindrun:settings:v1'].countdownMinutes,25);
+panel.querySelector('#mode').value='up';panel.querySelector('#mode').dispatchEvent(new w.Event('change'));
+panel.querySelector('#close').click();
 b.click();assert(w.cases.hidden);assert(w.poll.hasAttribute('data-br-hide'));
+assert(d.querySelector('#emptyDivider').hasAttribute('data-br-hide'));
+assert(!d.querySelector('#banner').hasAttribute('data-br-hide'));
 assert.equal(d.querySelector('pre').outerHTML,pre);assert.equal(d.querySelector('h1').outerHTML,h);
 assert(!box.isConnected);
 b.click();assert(!w.cases.hidden);assert(!d.querySelector('[data-br-hide]'));
 let now=100000;w.Date.now=()=>now;
 b.click();await flush();
 const clock=r.querySelector('time');
+const key=new w.KeyboardEvent('keydown',{key:'Enter',ctrlKey:true,bubbles:true});
+d.body.dispatchEvent(key);
+assert(JSON.parse(w.sessionStorage.getItem('blindrun:timer:v1')).pending);
+const input=d.createElement('textarea');d.body.append(input);
+const stamp=JSON.parse(w.sessionStorage.getItem('blindrun:timer:v1')).pending;
+now+=10;input.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Enter',ctrlKey:true,bubbles:true}));
+assert.equal(JSON.parse(w.sessionStorage.getItem('blindrun:timer:v1')).pending,stamp);input.remove();w.run.click();
 assert.equal(clock.textContent,'00:00');
 const status=d.createElement('div');status.dataset.e2eLocator='submission-result';status.textContent='Accepted';d.body.append(status);
 go('/problems/two-sum/submissions/111/');assert(!clock.textContent.includes('âœ“'));

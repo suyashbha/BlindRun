@@ -41,3 +41,15 @@ The jsdom regression suite simulates toolbar replacement, submission navigation,
 - [Regression tests](tests/practice.cjs)
 
 BlindRun is an independent project and is not affiliated with LeetCode.
+
+## Version 3.5 settings
+
+Use the gear beside Contest for timer presets, spoiler preferences, saved cases, and the practice log. Notes and revisit flags appear after acceptance or outside Contest mode. Stats and cases are stored locally and can be removed through the browser extension storage settings. Export stats as JSON from the gear menu.
+
+Countdown settings apply to the next run. The optional autocomplete setting hides visual suggestion widgets. LeetCode's editor may still accept suggestions with Tab or Enter. Disable Auto Complete in LeetCode for full keyboard control.
+
+Problem numbers are visible by default. The optional number mask uses a CSS-generated title without modifying React text nodes. Screen readers may still read the number. Related reports, including the Flood Fill matches, are labeled related.
+
+The offline helper `scripts/build_companies.py` enriches existing matches from local CSV or JSONL rows with slug, company, reportId, and optional round, platform, lastReported, level and variant fields. It skips unmatched rows. Raw OA exports require a verified mapping to existing reports first. No OA dataset has been merged.
+
+Reload the extension at `brave://extensions` or `chrome://extensions`. Start at the problem list, open a problem, enable Contest, submit using Ctrl+Enter or Cmd+Enter, and check the timer after a verdict. Check the gear, countdown, saved cases and theme in the browser as well.
