@@ -1,0 +1,76 @@
+const fs=require('fs'),assert=require('assert'),{JSDOM}=require('jsdom');
+const catalog=JSON.parse(fs.readFileSync('extension/company-catalog.json','utf8'));
+const w=new JSDOM('<body><div class="sidebar"><div><a href="/problemset/">Problems</a></div><div><a href="/contest/">Contest</a></div></div></body>',{url:'https://leetcode.com/',runScripts:'outside-only',pretendToBeVisual:true}).window;
+let sidebarWidth=220;
+w.HTMLElement.prototype.getBoundingClientRect=function(){return {width:sidebarWidth,height:30,left:0}};
+w.HTMLElement.prototype.getClientRects=function(){return this.matches('a[href]') ? [{width:sidebarWidth,height:30}] : []};
+w.HTMLDialogElement.prototype.showModal=function(){this.open=true};
+w.HTMLDialogElement.prototype.close=function(){this.open=false};
+w.chrome={runtime:{getURL:p=>{assert.equal(p,'company-catalog.json');return p}}};
+w.fetch=async(url)=>({ok:true,json:async()=>url==='/api/problems/all/' ? {
+ user_name:'tester',stat_status_pairs:[
+  ...catalog.Amazon.map((r,i)=>({stat:{question__title_slug:r[0]},status:i===0?'ac':i===1?'notac':null}))
+ ]
+} : catalog});
+w.eval(fs.readFileSync('extension/curated-entry.js','utf8'));
+w.eval(fs.readFileSync('extension/curated.js','utf8'));
+const wait=()=>new Promise(r=>setTimeout(r,40));
+(async()=>{
+ await wait();
+ const entry=w.document.getElementById('blindrun-company-curated-entry');
+ assert(entry);assert.equal(entry.dataset.placement,'sidebar');
+ assert.equal(entry.previousElementSibling.querySelector('a').textContent,'Problems');
+ sidebarWidth=64;w.dispatchEvent(new w.Event('resize'));await wait();
+ assert.equal(entry.dataset.placement,'compact');assert.equal(entry.lastElementChild.textContent,'Company Curated');assert.notEqual(entry.lastElementChild.style.display,'none');
+ assert.equal(entry.getAttribute('aria-label'),'Company Curated');
+ sidebarWidth=220;w.dispatchEvent(new w.Event('resize'));await wait();
+ assert.equal(entry.dataset.placement,'sidebar');entry.click();
+ const host=Array.from(w.document.querySelectorAll('div')).find(e=>e.shadowRoot);
+ assert(host);const ui=host.shadowRoot;await wait();
+
+ assert(ui.querySelector('dialog').open);
+ const dialog=ui.querySelector('dialog');
+ dialog.getBoundingClientRect=()=>({left:10,top:10,right:100,bottom:100});
+ dialog.dispatchEvent(new w.MouseEvent('click',{bubbles:true,clientX:50,clientY:50}));
+ assert(dialog.open);
+ dialog.dispatchEvent(new w.MouseEvent('click',{bubbles:true,clientX:5,clientY:5}));
+ assert(!dialog.open);entry.click();assert(dialog.open);
+ assert(ui.querySelectorAll('#companies button').length>400);
+ ui.querySelector('#companySearch').value='Amazon';ui.querySelector('#companySearch').dispatchEvent(new w.Event('input'));
+ ui.querySelector('#companies button').click();
+ assert.equal(ui.querySelector('#companyName').textContent,'Amazon');
+ assert(ui.querySelectorAll('#questions a').length>0);
+ ui.querySelector('#questionSearch').value='1';ui.querySelector('#questionSearch').dispatchEvent(new w.Event('input'));
+ const prefixLinks=Array.from(ui.querySelectorAll('#questions a'));
+ assert(prefixLinks.length>1);assert(prefixLinks.every(a=>a.textContent.startsWith('1')));
+ const sample=catalog.Amazon.find(r=>r[4]!=null);
+ ui.querySelector('#questionSearch').value='#'+sample[4];ui.querySelector('#questionSearch').dispatchEvent(new w.Event('input'));
+ assert(Array.from(ui.querySelectorAll('#questions a')).some(a=>a.textContent===sample[4]+'. '+sample[1]));
+ ui.querySelector('#questionSearch').value='';ui.querySelector('#questionSearch').dispatchEvent(new w.Event('input'));
+ assert.equal(ui.querySelector('#progressNote').textContent,'Progress from LeetCode.');
+ let opened;w.open=(url)=>{opened=url};
+ assert(!ui.querySelector('#random').disabled);ui.querySelector('#random').click();
+ assert(opened.startsWith('https://leetcode.com/problems/'));
+ assert(!opened.includes('/'+catalog.Amazon[0][0]+'/'));
+ ui.querySelector('#questionSearch').value='999999';ui.querySelector('#questionSearch').dispatchEvent(new w.Event('input'));
+ assert(ui.querySelector('#random').disabled);
+ ui.querySelector('#questionSearch').value='';ui.querySelector('#questionSearch').dispatchEvent(new w.Event('input'));
+ ui.querySelector('#status').value='solved';ui.querySelector('#status').dispatchEvent(new w.Event('change'));
+ assert(ui.querySelectorAll('#questions .row span').length>0);
+ assert(Array.from(ui.querySelectorAll('#questions .row span')).every(e=>e.title==='Solved'));
+ assert(ui.querySelector('#random').disabled);
+ ui.querySelector('#status').value='';ui.querySelector('#status').dispatchEvent(new w.Event('change'));
+ const before=ui.querySelector('#page').textContent;
+ ui.querySelector('#next').click();assert.notEqual(ui.querySelector('#page').textContent,before);
+ ui.querySelector('#difficulty').value='Hard';ui.querySelector('#difficulty').dispatchEvent(new w.Event('change'));
+ assert(Array.from(ui.querySelectorAll('#questions small')).every(e=>e.textContent==='Hard'));
+ ui.querySelector('#close').click();assert(!ui.querySelector('dialog').open);
+ w.history.pushState({},'','/problemset/');w.dispatchEvent(new w.Event('popstate'));await wait();
+ assert(w.document.getElementById('blindrun-company-curated-entry'));
+ w.document.getElementById('blindrun-company-curated-entry').click();assert(ui.querySelector('dialog').open);
+ ui.querySelector('#close').click();
+ w.history.pushState({},'','/problems/two-sum/');w.dispatchEvent(new w.Event('popstate'));await wait();
+ assert(!host.isConnected);assert(!w.document.getElementById('blindrun-company-curated-entry'));
+ w.history.pushState({},'','/');w.dispatchEvent(new w.Event('popstate'));await wait();
+ assert(host.isConnected);console.log('Curated browser PASS');await wait();w.close();
+})().catch(e=>{console.error(e);w.close();process.exitCode=1});

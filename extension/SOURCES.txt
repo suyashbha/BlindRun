@@ -15,3 +15,8 @@ https://github.com/kevin-2023-code/Tech-Interview-Questions
 Company-tag snapshot
 https://github.com/liquidslr/leetcode-company-wise-problems
 Company names and LeetCode problem slugs extracted from each 5. All.csv. The repository describes these as LeetCode company tags. The downloaded archive contains no license file. Its README and repository description give different 2025 snapshot dates. No frequency values are used.
+
+Question number metadata
+https://github.com/juyingnan/leetcode_problems
+https://github.com/kamyu104/LeetCode-Solutions
+Numbers matched by problem slug from the public problem index and catalog. Three additional matches were checked against public problem references.

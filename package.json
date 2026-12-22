@@ -3,7 +3,7 @@
   "version": "3.5.2",
   "private": true,
   "scripts": {
-    "test": "node tests/practice.cjs"
+    "test": "node tests/practice.cjs && node tests/curated.cjs"
   },
   "devDependencies": {
     "jsdom": "24.1.3"

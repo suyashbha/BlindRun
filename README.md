@@ -75,3 +75,10 @@ Version 3.5.2 combines the public interview reports with the [liquidslr company-
 The list deduplicates company names using a small alias map. A curated priority list puts major technology firms and commonly targeted finance employers first. Remaining companies appear alphabetically. This is a personal study priority, not a ranking of interview frequency or company value. Edit `companyPriority` and `aliases` in [practice.js](extension/practice.js) to customize it.
 
 To rebuild the tag associations from a locally downloaded archive run `python scripts/build_community_tags.py archive.zip`. Only company names and problem slugs are bundled from that snapshot.
+
+
+## Company Curated (in development)
+
+On the LeetCode homepage or problemset page, choose **Company Curated** to browse the bundled liquidslr company snapshot. Search companies and questions by title or number prefix, filter by difficulty or status, and sort by question number, snapshot frequency, title, or difficulty. Question links open the normal LeetCode problem pages. Random unsolved opens a matching unsolved or attempted question in a new tab, using the current filters. It requires available progress. The entry appears in the sidebar when available, beside the problemset heading when available, or near the top right as a fallback. It disappears outside those pages. The question list shows solved, attempted, and unsolved states when LeetCode returns your progress. If progress is unavailable, it displays an unknown indicator. Progress is requested when the panel opens and kept in memory for the tab.
+
+The catalog loads from the extension on first opening. Frequencies reflect the historical snapshot and may be stale. The source and reuse caveats in [SOURCES.txt](extension/SOURCES.txt) still apply.

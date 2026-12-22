@@ -232,6 +232,16 @@
  }
  settingButton.onclick=()=>{panel.hidden=!panel.hidden;panel.classList.toggle('dark',isDarkTheme());syncSettings();renderRecords();renderCases()};
  q('#close').onclick=()=>panel.hidden=true;
+ function dismissSettingsOutside(event){
+   if(panel.hidden)return;
+   const path=event.composedPath();
+   if(!path.includes(settingsHost) && !path.includes(settingButton))panel.hidden=true;
+ }
+ document.addEventListener('pointerdown',dismissSettingsOutside,true);
+ document.addEventListener('click',dismissSettingsOutside,true);
+ document.addEventListener('keydown',event=>{
+   if(event.key==='Escape' && !panel.hidden){panel.hidden=true;settingButton.focus();}
+ });
  function renderRecords(){
    const area=q('#records');area.replaceChildren();
    if(!slug || slug==='@submission' || (active && !timer?.end))return;

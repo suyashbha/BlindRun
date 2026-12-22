@@ -1,0 +1,28 @@
+#blindrun-company-curated-entry[data-placement="sidebar"],
+#blindrun-company-curated-entry[data-placement="compact"] {
+  background: transparent !important;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+#blindrun-company-curated-entry[data-placement="sidebar"]:hover,
+#blindrun-company-curated-entry[data-placement="compact"]:hover {
+  background: color-mix(in srgb, currentColor 10%, transparent) !important;
+}
+#blindrun-company-curated-entry[data-placement="sidebar"]:active,
+#blindrun-company-curated-entry[data-placement="compact"]:active {
+  background: color-mix(in srgb, currentColor 17%, transparent) !important;
+}
+#blindrun-company-curated-entry[data-placement="compact"] > span {
+  display: block !important;
+  max-width: 100%;
+  font: 600 11px/14px system-ui, sans-serif !important;
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: normal;
+}
+#blindrun-company-curated-entry:focus-visible {
+  outline: 2px solid #ffa116 !important;
+  outline-offset: -2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  #blindrun-company-curated-entry { transition: none !important; }
+}
